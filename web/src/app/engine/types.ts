@@ -18,14 +18,35 @@ export class PersistentEngine extends Engine {
     public lastUsed: Date = new Date();
     public lastActiveSession: string | null = null;
 
-    updateWith(updatedEngine: PersistentEngine) {
-        this.name = updatedEngine.name;
-        this.notes = updatedEngine.notes;
-        this.tags = updatedEngine.tags;
-        this.address = updatedEngine.address;
-        this.functions = updatedEngine.functions.map((f) => {
-            return Object.assign(new DccFunction(), f);
-        }); // ensure functions are instances of DccFunction
+    /**
+     * Updates the PersistentEngine with the values from a (partial) PersistentEngine.
+     * 
+     * 1. For turning serialized objects from the db or json back into "current" Engines
+     * 2. To apply modifications done on a copy
+     * 
+     * This function must ignore methods and the constructor, so external json can't do weird stuff
+     * 
+     * @param updatedEngine 
+     * @returns the instance of PersistentEngine the values where applied to
+     */
+    
+    updateWith(override: Partial<PersistentEngine>): PersistentEngine {
+        this.name = override.name ?? this.name;
+        this.notes = override.notes ?? this.notes;
+        this.tags = override.tags ?? this.tags;
+        this.address = override.address ?? this.address;
+        this.created = override.created ?? this.created;
+        this.lastModified = override.lastModified ?? this.lastModified;
+        this.lastUsed = override.lastUsed ?? this.lastUsed;
+        this.lastActiveSession = override.lastActiveSession ?? this.lastActiveSession;
+
+        this.functions = override.functions?.map((value) => {
+            var updatedFunction = new DccFunction()
+            updatedFunction.updateWith(value);
+            return updatedFunction;
+        }) ?? this.functions;
+
+        return this;
     }
 }
 
@@ -36,6 +57,13 @@ export class DccFunction {
         f.description = description;
         return f;
     }
+
+    updateWith(input: Partial<DccFunction>): void {
+        this.number = input.number ?? this.number;
+        this.description = input.description ?? this.description;
+        this.duration = input.duration ?? this.duration;
+        this.isActive = input.isActive ?? this.isActive;
+        }
 
     number = 0;
     description = '';

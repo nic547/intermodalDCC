@@ -20,7 +20,10 @@ export class DataService {
 
     async getEngine(key: string): Promise<PersistentEngine | null> {
         const engineObject = await this.db?.get('engines', key);
-        return this.rehydrateEngine(engineObject);
+        if (engineObject) {
+            return new PersistentEngine().updateWith(engineObject);
+        }
+        return null;
     }
 
     async addOrUpdateEngine(engine: PersistentEngine): Promise<void> {
@@ -48,38 +51,9 @@ export class DataService {
                 if (a[sortKey] > b[sortKey]) return desc ? -1 : 1;
                 return 0;
             });
-        return engines?.map((engine) => this.rehydrateEngine(engine)) || [];
-    }
-
-    /** Tries to ensure that the stored data object gets turned into a "real" PersistentEngine with functions and up-to-date properties  */
-    private rehydrateEngine(engine: PersistentEngine): PersistentEngine;
-    private rehydrateEngine(engine: PersistentEngine | undefined | null): PersistentEngine | null;
-    private rehydrateEngine(engine: PersistentEngine | undefined | null): PersistentEngine | null {
-        if (!engine) return null;
-        const instance = new PersistentEngine();
-
-        // Only copy properties that exist in the class prototype
-        const prototypeKeys = Object.getOwnPropertyNames(Object.getPrototypeOf(instance));
-        const propertyKeys = Object.getOwnPropertyNames(instance);
-
-        // Combine both property and method names (excluding constructor)
-        const validKeys = [...propertyKeys, ...prototypeKeys.filter((key) => key !== 'constructor')];
-
-        // Copy only the valid properties
-        for (const key of Object.keys(engine)) {
-            if (validKeys.includes(key)) {
-                // biome-ignore lint/suspicious/noExplicitAny: weird type stuff is done here
-                (instance as any)[key] = (engine as any)[key];
-            }
-        }
-
-        //Deal with functions
-        // biome-ignore lint/suspicious/noExplicitAny: weird type stuff is done here
-        instance.functions = engine.functions.map((f: any) => {
-            return Object.assign(new DccFunction(), f);
-        });
-
-        return instance;
+        return engines?.map((inputEngine) =>
+            new PersistentEngine().updateWith(inputEngine)
+        ) || [];
     }
 }
 
