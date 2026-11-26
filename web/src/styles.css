@@ -16,12 +16,28 @@
     --color-success-background: light-dark(oklch(72.3% 0.219 149.579),oklch(52.7% 0.154 150.069)); /* green-500 or green-700 */
 
     font-size: 1rem;
-    font-family: sans-serif;
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
 
     --padding: 0.75rem;
     --small-padding: 0.25rem;
 
     --engine-controller-width: min(400px, 100dvw);
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    src: url('/fonts/AtkinsonHyperlegibleNext-VariableFont_wght.woff2') format('woff2');
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    src: url('/fonts/AtkinsonHyperlegibleNext-Italic-VariableFont_wght.woff2') format('woff2');
+    font-weight: 200 800;
+    font-style: italic;
+    font-display: swap;
 }
 
 * {
