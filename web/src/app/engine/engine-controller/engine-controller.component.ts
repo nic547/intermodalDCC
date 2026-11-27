@@ -56,7 +56,10 @@ export class EngineControllerComponent implements OnInit, AfterContentInit {
 
     async setDirection(forward: boolean) {
         console.log('setDirection', this.engine().speed, forward);
-
+        
+        this.engine().speed = 0;
+        this.engine().isForwards = forward;
+        
         const address = this.engine().address
 
         if (!address) {
