@@ -31,6 +31,7 @@ export class PersistentEngine extends Engine {
      */
     
     updateWith(override: Partial<PersistentEngine>): PersistentEngine {
+        this.id = override.id ?? this.id;
         this.name = override.name ?? this.name;
         this.notes = override.notes ?? this.notes;
         this.tags = override.tags ?? this.tags;
