@@ -36,6 +36,18 @@ export class EngineEditorComponent implements OnInit {
         this.numberOfFunctions = this.engine.functions.length;
     }
 
+    async saveAndUse() {
+        await this.save();
+
+        const activeEngine = this.stateService
+                .activeEngines()
+                .find((e) => e instanceof PersistentEngine && e.id === this.engine.id) as PersistentEngine;
+
+        if (!activeEngine) {
+            this.stateService.activateEngine(this.engine)
+        }
+    }
+
     async save() {
         this.engine.lastModified = new Date();
         const existingEngine = await this.dataService.getEngine(this.engine.id);
@@ -48,11 +60,8 @@ export class EngineEditorComponent implements OnInit {
                 .find((e) => e instanceof PersistentEngine && e.id === existingEngine.id) as PersistentEngine;
             if (activeEngine) {
                 activeEngine.updateWith(existingEngine);
-            } else {
-                this.stateService.activateEngine(existingEngine);
-            }
+            } 
         } else {
-            this.stateService.activateEngine(this.engine);
             this.dataService.addOrUpdateEngine(this.engine);
         }
         this.stateService.editingEngine.set(null);

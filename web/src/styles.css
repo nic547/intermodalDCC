@@ -162,6 +162,7 @@ article {
     align-items: center;
     flex-direction: row;
     gap: calc(var(--small-padding) * 2);
+    justify-content: flex-end;
 }
 
 .align-center {
