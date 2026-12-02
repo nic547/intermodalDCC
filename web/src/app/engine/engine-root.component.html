@@ -10,7 +10,7 @@
 }
 
 <div id="engine-container">
-  @for (engine of stateService.activeEngines(); track engine) {
+  @for (engine of stateService.activeEngines(); track engine.id) {
     <app-engine-controller
     [engine]="engine"></app-engine-controller>
   }

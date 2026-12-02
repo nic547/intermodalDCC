@@ -39,4 +39,17 @@ describe('StateService', () => {
         service.activateEngine(engine2);
         expect(service.activeEngines()).toEqual([engine1, engine2]);
     });
+
+    it('should replace an active engine by id with a new instance', () => {
+        const original = new PersistentEngine();
+        original.name = 'Old Name';
+        service.activateEngine(original);
+
+        const updated = original.clone();
+        updated.name = 'New Name';
+        service.updateActiveEngine(updated);
+
+        expect(service.activeEngines()).toEqual([updated]);
+        expect(service.activeEngines()[0]).not.toBe(original);
+    });
 });

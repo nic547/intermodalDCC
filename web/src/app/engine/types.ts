@@ -1,4 +1,5 @@
 export abstract class Engine {
+    id: string = crypto.randomUUID();
     address: number | null = null;
     functions: DccFunction[] = [];
     isForwards = true;
@@ -8,8 +9,7 @@ export abstract class Engine {
 export class SimpleEngine extends Engine {}
 
 export class PersistentEngine extends Engine {
-    id: string = crypto.randomUUID();
-    public override address: number = 3; 
+    public override address: number = 3;
     public name = '';
     public notes = '';
     public tags: string[] = [];
@@ -34,7 +34,7 @@ export class PersistentEngine extends Engine {
         this.id = override.id ?? this.id;
         this.name = override.name ?? this.name;
         this.notes = override.notes ?? this.notes;
-        this.tags = override.tags ?? this.tags;
+        this.tags = override.tags ? [...override.tags] : this.tags;
         this.address = override.address ?? this.address;
         this.created = override.created ?? this.created;
         this.lastModified = override.lastModified ?? this.lastModified;
@@ -48,6 +48,13 @@ export class PersistentEngine extends Engine {
         }) ?? this.functions;
 
         return this;
+    }
+
+    clone(): PersistentEngine {
+        const copy = new PersistentEngine().updateWith(this);
+        copy.speed = this.speed;
+        copy.isForwards = this.isForwards;
+        return copy;
     }
 }
 
